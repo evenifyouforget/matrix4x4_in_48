@@ -1,3 +1,5 @@
+use num_traits::Num;
+
 #[derive(Default, PartialEq, Eq, Debug)]
 struct Matrix4x4<T> {
     elements: [T;16]
@@ -12,9 +14,44 @@ impl <T> Matrix4x4<T> {
     }
 }
 
+impl <T: Num + Default + Copy> Matrix4x4<T> {
+    fn multiply_naive(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
+        let mut result = Matrix4x4::<T>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                let mut entry = T::zero();
+                for z in 0..4 {
+                    entry = entry + *self.get(y, z) * *other.get(z, x);
+                }
+                *result.get_mut(y, x) = entry;
+            }
+        }
+        result
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn make_identity() -> Matrix4x4<i32> {
+        let mut mat = Matrix4x4::<i32>::default();
+        for y in 0..4 {
+            *mat.get_mut(y,y) = 1;
+        }
+        return mat
+    }
+
+    fn make_example_matrix() -> Matrix4x4<i32> {
+        let mut mat = Matrix4x4::<i32>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                let some_value = (x * 10 + y + 100) as i32;
+                *mat.get_mut(y,x) = some_value;
+            }
+        }
+        return mat
+    }
 
     #[test]
     fn create_matrix() {
@@ -62,5 +99,21 @@ mod tests {
         assert_eq!(mat, all_zero);
         *mat.get_mut(1, 1) = 1;
         assert_ne!(mat, all_zero);
+    }
+
+    #[test]
+    fn zero_times_something() {
+        let all_zero = Matrix4x4::<i32>::default();
+        let mat = make_example_matrix();
+        let mul_result = all_zero.multiply_naive(&mat);
+        assert_eq!(mul_result, all_zero);
+    }
+
+    #[test]
+    fn identity_times_something() {
+        let identity = make_identity();
+        let mat = make_example_matrix();
+        let mul_result = identity.multiply_naive(&mat);
+        assert_eq!(mul_result, mat);
     }
 }
