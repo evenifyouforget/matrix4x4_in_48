@@ -18,7 +18,7 @@ mod tests {
 
     #[test]
     fn create_matrix() {
-        let mat = Matrix4x4::<i32>::default();
+        let _mat = Matrix4x4::<i32>::default();
     }
 
     #[test]
@@ -27,6 +27,30 @@ mod tests {
         for y in 0..4 {
             for x in 0..4 {
                 assert_eq!(*mat.get(y,x), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn set_get() {
+        let mut mat = Matrix4x4::<usize>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                let some_value = x * 10 + y + 100;
+                *mat.get_mut(y,x) = some_value;
+                assert_eq!(*mat.get(y,x), some_value);
+            }
+        }
+    }
+
+    #[test]
+    fn set_get_i32() {
+        let mut mat = Matrix4x4::<i32>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                let some_value = (x * 10 + y + 100) as i32;
+                *mat.get_mut(y,x) = some_value;
+                assert_eq!(*mat.get(y,x), some_value);
             }
         }
     }
