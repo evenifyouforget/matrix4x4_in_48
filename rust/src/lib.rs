@@ -53,6 +53,17 @@ mod tests {
         return mat
     }
 
+    fn make_example_matrix_2() -> Matrix4x4<i32> {
+        let mut mat = Matrix4x4::<i32>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                let some_value = (y * 5 + x) as i32 - 9;
+                *mat.get_mut(y,x) = some_value;
+            }
+        }
+        return mat
+    }
+
     #[test]
     fn create_matrix() {
         let _mat = Matrix4x4::<i32>::default();
@@ -110,10 +121,35 @@ mod tests {
     }
 
     #[test]
+    fn something_times_zero() {
+        let all_zero = Matrix4x4::<i32>::default();
+        let mat = make_example_matrix();
+        let mul_result = mat.multiply_naive(&all_zero);
+        assert_eq!(mul_result, all_zero);
+    }
+
+    #[test]
     fn identity_times_something() {
         let identity = make_identity();
         let mat = make_example_matrix();
         let mul_result = identity.multiply_naive(&mat);
         assert_eq!(mul_result, mat);
+    }
+
+    #[test]
+    fn something_times_identity() {
+        let identity = make_identity();
+        let mat = make_example_matrix();
+        let mul_result = mat.multiply_naive(&identity);
+        assert_eq!(mul_result, mat);
+    }
+
+    #[test]
+    fn not_commutative() {
+        let mat_1 = make_example_matrix();
+        let mat_2 = make_example_matrix_2();
+        let mul_result_1 = mat_1.multiply_naive(&mat_2);
+        let mul_result_2 = mat_2.multiply_naive(&mat_1);
+        assert_ne!(mul_result_1, mul_result_2);
     }
 }
