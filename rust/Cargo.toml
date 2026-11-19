@@ -1,0 +1,6 @@
+[package]
+name = "matrix4x4_in_48"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
