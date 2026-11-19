@@ -1,4 +1,4 @@
-#[derive(Default)]
+#[derive(Default, PartialEq, Eq, Debug)]
 struct Matrix4x4<T> {
     elements: [T;16]
 }
@@ -53,5 +53,14 @@ mod tests {
                 assert_eq!(*mat.get(y,x), some_value);
             }
         }
+    }
+
+    #[test]
+    fn equals() {
+        let all_zero = Matrix4x4::<i32>::default();
+        let mut mat = Matrix4x4::<i32>::default();
+        assert_eq!(mat, all_zero);
+        *mat.get_mut(1, 1) = 1;
+        assert_ne!(mat, all_zero);
     }
 }
