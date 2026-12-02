@@ -285,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    fn random_matrices_compare() {
+    fn random_matrices_i64_compare() {
         for seed in 10..100 {
             let mat_1 = make_random_matrix_seeded_i64(seed);
             let mat_2 = make_random_matrix_seeded_i64(seed + 1000);
