@@ -104,6 +104,19 @@ mod tests {
         mat
     }
 
+    fn make_random_matrix_seeded_f64(seed: u64) -> Matrix4x4<f64> {
+        let mut rng = ChaCha8Rng::seed_from_u64(seed);
+        let mut mat = Matrix4x4::<f64>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                // this should not overflow
+                let some_value = rng.random_range(-1e100..1e100);
+                *mat.get_mut(y, x) = some_value;
+            }
+        }
+        mat
+    }
+
     #[test]
     fn create_matrix() {
         let _mat = Matrix4x4::<i32>::default();
@@ -292,6 +305,17 @@ mod tests {
             let mat_1_2_naive = mat_1.multiply_naive(&mat_2);
             let mat_1_2_winograd = mat_1.multiply_winograd(&mat_2);
             assert_eq!(mat_1_2_winograd, mat_1_2_naive);
+        }
+    }
+
+    #[test]
+    fn random_matrices_f64_compare() {
+        for seed in 10..100 {
+            let mat_1 = make_random_matrix_seeded_f64(seed);
+            let mat_2 = make_random_matrix_seeded_f64(seed + 1000);
+            let mat_1_2_naive = mat_1.multiply_naive(&mat_2);
+            let mat_1_2_winograd = mat_1.multiply_winograd(&mat_2);
+            assert_approx_eq!(mat_1_2_winograd, mat_1_2_naive);
         }
     }
 }

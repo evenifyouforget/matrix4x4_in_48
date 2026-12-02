@@ -11,3 +11,4 @@ rand = {
     version = "0.10.4",
     features = ["chacha"]
 }
+assert_approx_eq = "1.1.0"
