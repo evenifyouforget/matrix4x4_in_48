@@ -4,12 +4,12 @@ use std::ops::Sub;
 
 use num_traits::Zero;
 
-#[derive(Default, PartialEq, Eq, Debug)]
-pub struct Matrix4x4<T> {
+#[derive(Default, PartialEq, Eq, Debug, Copy, Clone)]
+pub struct Matrix4x4<T: Copy> {
     elements: [T; 16],
 }
 
-impl<T> Matrix4x4<T> {
+impl<T: Copy> Matrix4x4<T> {
     fn get(&self, y: usize, x: usize) -> &T {
         &self.elements[y * 4 + x]
     }
@@ -57,6 +57,62 @@ impl<T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Zero + Default + C
         }
 
         result
+    }
+}
+
+impl<T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Zero + Default + Copy> Zero
+    for Matrix4x4<T>
+{
+    fn zero() -> Self {
+        Matrix4x4 {
+            elements: [T::zero(); 16],
+        }
+    }
+
+    fn is_zero(&self) -> bool {
+        self.elements.iter().all(|value| value.is_zero())
+    }
+}
+
+impl<T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Zero + Default + Copy> Add
+    for Matrix4x4<T>
+{
+    type Output = Matrix4x4<T>;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        let mut result = Matrix4x4::<T>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                *result.get_mut(y, x) = *self.get(y, x) + *rhs.get(y, x);
+            }
+        }
+        result
+    }
+}
+
+impl<T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Zero + Default + Copy> Sub
+    for Matrix4x4<T>
+{
+    type Output = Matrix4x4<T>;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        let mut result = Matrix4x4::<T>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                *result.get_mut(y, x) = *self.get(y, x) - *rhs.get(y, x);
+            }
+        }
+        result
+    }
+}
+
+impl<T: Add<Output = T> + Sub<Output = T> + Mul<Output = T> + Zero + Default + Copy> Mul
+    for Matrix4x4<T>
+{
+    type Output = Matrix4x4<T>;
+
+    fn mul(self, rhs: Self) -> Self::Output {
+        self.multiply_winograd(&rhs)
     }
 }
 
@@ -177,7 +233,7 @@ mod tests {
         mat
     }
 
-    fn into_mul_counting<'a, T: Add + Sub + Mul + Zero>(
+    fn into_mul_counting<'a, T: Add + Sub + Mul + Zero + Copy>(
         count: &'a AtomicUsize,
         original: Matrix4x4<T>,
     ) -> Matrix4x4<MulCount<'a, T>> {
@@ -428,5 +484,13 @@ mod tests {
         let mat_2 = into_mul_counting(&count, make_example_matrix_2());
         let _ = mat_1.multiply_winograd(&mat_2);
         assert_eq!(count.load(Ordering::Relaxed), 48);
+    }
+
+    #[test]
+    fn multiply_matrix_of_matrix() {
+        let mat_1 = Matrix4x4::<Matrix4x4<i32>>::zero();
+        let mat_2 = Matrix4x4::<Matrix4x4<i32>>::zero();
+        let mul_result = mat_1 * mat_2;
+        assert!(mul_result.is_zero());
     }
 }
