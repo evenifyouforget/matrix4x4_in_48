@@ -161,5 +161,19 @@ mod tests {
         let mat_2 = Matrix4x4 {
             elements: [-8, 9, -6, 3, 2, 2, -10, 6, -7, -10, -9, 6, 3, -9, -5, -2],
         };
+        let mat_expected_1_2 = Matrix4x4 {
+            elements: [
+                38, 113, -20, 34, 100, 2, -12, -14, 116, -113, 98, -102, 71, -12, -19, 2,
+            ],
+        };
+        let mat_expected_2_1 = Matrix4x4 {
+            elements: [
+                0, 39, 7, 28, 48, 118, 10, -80, 88, -52, 122, -74, 84, -23, 70, -100,
+            ],
+        };
+        let mul_result_1_2 = mat_1.multiply_naive(&mat_2);
+        let mul_result_2_1 = mat_2.multiply_naive(&mat_1);
+        assert_eq!(mul_result_1_2, mat_expected_1_2);
+        assert_eq!(mul_result_2_1, mat_expected_2_1);
     }
 }
