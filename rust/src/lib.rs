@@ -445,7 +445,16 @@ mod tests {
         let count = AtomicUsize::new(0);
         let mat_1 = into_mul_counting(&count, make_example_matrix());
         let mat_2 = into_mul_counting(&count, make_example_matrix_2());
-        let mul_result_1 = mat_1.multiply_naive(&mat_2);
+        let _ = mat_1.multiply_naive(&mat_2);
         assert_eq!(count.load(Ordering::Relaxed), 64);
+    }
+
+    #[test]
+    fn winograd_uses_48_mul() {
+        let count = AtomicUsize::new(0);
+        let mat_1 = into_mul_counting(&count, make_example_matrix());
+        let mat_2 = into_mul_counting(&count, make_example_matrix_2());
+        let _ = mat_1.multiply_winograd(&mat_2);
+        assert_eq!(count.load(Ordering::Relaxed), 48);
     }
 }
