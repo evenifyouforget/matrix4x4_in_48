@@ -58,9 +58,109 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
 
 #[cfg(test)]
 mod tests {
+    use std::{
+        ops::{Add, Div, Mul, Rem, Sub},
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+
     use super::*;
     use approx::assert_relative_eq;
+    use num_traits::{One, Zero};
     use rand::{RngExt, SeedableRng, rngs::ChaCha8Rng};
+
+    #[derive(Default, Copy, Clone, Debug)]
+    struct MulCount<'a, T> {
+        count: Option<&'a AtomicUsize>,
+        value: T,
+    }
+
+    impl<T> From<T> for MulCount<'_, T> {
+        fn from(value: T) -> Self {
+            Self { count: None, value }
+        }
+    }
+
+    impl<'a, T: Num> PartialEq for MulCount<'a, T> {
+        fn eq(&self, other: &Self) -> bool {
+            self.value == other.value
+        }
+    }
+
+    impl<'a, T: Num> Eq for MulCount<'a, T> {}
+
+    impl<'a, T: Num> Zero for MulCount<'a, T> {
+        fn zero() -> Self {
+            T::zero().into()
+        }
+
+        fn is_zero(&self) -> bool {
+            self.value.is_zero()
+        }
+    }
+
+    impl<'a, T: Num> One for MulCount<'a, T> {
+        fn one() -> Self {
+            T::one().into()
+        }
+    }
+
+    impl<'a, T: Num> Add for MulCount<'a, T> {
+        type Output = MulCount<'a, T>;
+
+        fn add(self, rhs: Self) -> Self::Output {
+            MulCount {
+                count: self.count,
+                value: self.value + rhs.value,
+            }
+        }
+    }
+
+    impl<'a, T: Num> Sub for MulCount<'a, T> {
+        type Output = MulCount<'a, T>;
+
+        fn sub(self, rhs: Self) -> Self::Output {
+            MulCount {
+                count: self.count,
+                value: self.value - rhs.value,
+            }
+        }
+    }
+
+    impl<'a, T: Num> Mul for MulCount<'a, T> {
+        type Output = MulCount<'a, T>;
+
+        fn mul(self, rhs: Self) -> Self::Output {
+            self.count.unwrap().fetch_add(1, Ordering::Relaxed); // panic is intentional
+            MulCount {
+                count: self.count,
+                value: self.value * rhs.value,
+            }
+        }
+    }
+
+    impl<'a, T: Num> Div for MulCount<'a, T> {
+        type Output = MulCount<'a, T>;
+
+        fn div(self, rhs: Self) -> Self::Output {
+            unimplemented!() // never used in matrix multiplication
+        }
+    }
+
+    impl<'a, T: Num> Rem for MulCount<'a, T> {
+        type Output = MulCount<'a, T>;
+
+        fn rem(self, rhs: Self) -> Self::Output {
+            unimplemented!() // never used in matrix multiplication
+        }
+    }
+
+    impl<'a, T: Num> Num for MulCount<'a, T> {
+        type FromStrRadixErr = T::FromStrRadixErr;
+
+        fn from_str_radix(str: &str, radix: u32) -> Result<Self, Self::FromStrRadixErr> {
+            T::from_str_radix(str, radix).map(Self::from)
+        }
+    }
 
     fn make_identity() -> Matrix4x4<i32> {
         let mut mat = Matrix4x4::<i32>::default();
@@ -103,6 +203,18 @@ mod tests {
             }
         }
         mat
+    }
+
+    fn into_mul_counting<'a, T: Num>(
+        count: &'a AtomicUsize,
+        original: Matrix4x4<T>,
+    ) -> Matrix4x4<MulCount<'a, T>> {
+        Matrix4x4 {
+            elements: original.elements.map(|value| MulCount {
+                count: Some(count),
+                value,
+            }),
+        }
     }
 
     fn make_random_matrix_seeded_f64(seed: u64) -> Matrix4x4<f64> {
@@ -326,5 +438,14 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn naive_uses_64_mul() {
+        let count = AtomicUsize::new(0);
+        let mat_1 = into_mul_counting(&count, make_example_matrix());
+        let mat_2 = into_mul_counting(&count, make_example_matrix_2());
+        let mul_result_1 = mat_1.multiply_naive(&mat_2);
+        assert_eq!(count.load(Ordering::Relaxed), 64);
     }
 }
