@@ -2,10 +2,10 @@ use num_traits::Num;
 
 #[derive(Default, PartialEq, Eq, Debug)]
 struct Matrix4x4<T> {
-    elements: [T;16]
+    elements: [T; 16],
 }
 
-impl <T> Matrix4x4<T> {
+impl<T> Matrix4x4<T> {
     fn get(&self, y: usize, x: usize) -> &T {
         &self.elements[y * 4 + x]
     }
@@ -14,7 +14,7 @@ impl <T> Matrix4x4<T> {
     }
 }
 
-impl <T: Num + Default + Copy> Matrix4x4<T> {
+impl<T: Num + Default + Copy> Matrix4x4<T> {
     fn multiply_naive(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
         let mut result = Matrix4x4::<T>::default();
         for y in 0..4 {
@@ -37,9 +37,9 @@ mod tests {
     fn make_identity() -> Matrix4x4<i32> {
         let mut mat = Matrix4x4::<i32>::default();
         for y in 0..4 {
-            *mat.get_mut(y,y) = 1;
+            *mat.get_mut(y, y) = 1;
         }
-        return mat
+        return mat;
     }
 
     fn make_example_matrix() -> Matrix4x4<i32> {
@@ -47,10 +47,10 @@ mod tests {
         for y in 0..4 {
             for x in 0..4 {
                 let some_value = (x * 10 + y + 100) as i32;
-                *mat.get_mut(y,x) = some_value;
+                *mat.get_mut(y, x) = some_value;
             }
         }
-        return mat
+        return mat;
     }
 
     fn make_example_matrix_2() -> Matrix4x4<i32> {
@@ -58,10 +58,10 @@ mod tests {
         for y in 0..4 {
             for x in 0..4 {
                 let some_value = (y * 5 + x) as i32 - 9;
-                *mat.get_mut(y,x) = some_value;
+                *mat.get_mut(y, x) = some_value;
             }
         }
-        return mat
+        return mat;
     }
 
     #[test]
@@ -74,7 +74,7 @@ mod tests {
         let mat = Matrix4x4::<i32>::default();
         for y in 0..4 {
             for x in 0..4 {
-                assert_eq!(*mat.get(y,x), 0);
+                assert_eq!(*mat.get(y, x), 0);
             }
         }
     }
@@ -85,8 +85,8 @@ mod tests {
         for y in 0..4 {
             for x in 0..4 {
                 let some_value = x * 10 + y + 100;
-                *mat.get_mut(y,x) = some_value;
-                assert_eq!(*mat.get(y,x), some_value);
+                *mat.get_mut(y, x) = some_value;
+                assert_eq!(*mat.get(y, x), some_value);
             }
         }
     }
@@ -97,8 +97,8 @@ mod tests {
         for y in 0..4 {
             for x in 0..4 {
                 let some_value = (x * 10 + y + 100) as i32;
-                *mat.get_mut(y,x) = some_value;
-                assert_eq!(*mat.get(y,x), some_value);
+                *mat.get_mut(y, x) = some_value;
+                assert_eq!(*mat.get(y, x), some_value);
             }
         }
     }
@@ -151,5 +151,15 @@ mod tests {
         let mul_result_1 = mat_1.multiply_naive(&mat_2);
         let mul_result_2 = mat_2.multiply_naive(&mat_1);
         assert_ne!(mul_result_1, mul_result_2);
+    }
+
+    fn specific_matrices() {
+        // Input matrices were randomly generated with numpy.random and multiplied with numpy
+        let mat_1 = Matrix4x4 {
+            elements: [0, 9, -5, -5, -4, 7, -6, 4, -8, -5, -5, 9, -4, 6, -3, 2],
+        };
+        let mat_2 = Matrix4x4 {
+            elements: [-8, 9, -6, 3, 2, 2, -10, 6, -7, -10, -9, 6, 3, -9, -5, -2],
+        };
     }
 }
