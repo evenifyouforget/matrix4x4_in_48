@@ -1,7 +1,7 @@
 use num_traits::Num;
 
 #[derive(Default, PartialEq, Eq, Debug)]
-struct Matrix4x4<T> {
+pub struct Matrix4x4<T> {
     elements: [T; 16],
 }
 
@@ -15,7 +15,7 @@ impl<T> Matrix4x4<T> {
 }
 
 impl<T: Num + Default + Copy> Matrix4x4<T> {
-    fn multiply_naive(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
+    pub fn multiply_naive(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
         let mut result = Matrix4x4::<T>::default();
         for y in 0..4 {
             for x in 0..4 {
