@@ -203,4 +203,70 @@ mod tests {
         assert_eq!(mul_result_1_2, mat_expected_1_2);
         assert_eq!(mul_result_2_1, mat_expected_2_1);
     }
+
+    #[test]
+    fn zero_times_something_winograd() {
+        let all_zero = Matrix4x4::<i32>::default();
+        let mat = make_example_matrix();
+        let mul_result = all_zero.multiply_winograd(&mat);
+        assert_eq!(mul_result, all_zero);
+    }
+
+    #[test]
+    fn something_times_zero_winograd() {
+        let all_zero = Matrix4x4::<i32>::default();
+        let mat = make_example_matrix();
+        let mul_result = mat.multiply_winograd(&all_zero);
+        assert_eq!(mul_result, all_zero);
+    }
+
+    #[test]
+    fn identity_times_something_winograd() {
+        let identity = make_identity();
+        let mat = make_example_matrix();
+        let mul_result = identity.multiply_winograd(&mat);
+        assert_eq!(mul_result, mat);
+    }
+
+    #[test]
+    fn something_times_identity_winograd() {
+        let identity = make_identity();
+        let mat = make_example_matrix();
+        let mul_result = mat.multiply_winograd(&identity);
+        assert_eq!(mul_result, mat);
+    }
+
+    #[test]
+    fn not_commutative_winograd() {
+        let mat_1 = make_example_matrix();
+        let mat_2 = make_example_matrix_2();
+        let mul_result_1 = mat_1.multiply_winograd(&mat_2);
+        let mul_result_2 = mat_2.multiply_winograd(&mat_1);
+        assert_ne!(mul_result_1, mul_result_2);
+    }
+
+    #[test]
+    fn specific_matrices_winograd() {
+        // Input matrices were randomly generated with numpy.random and multiplied with numpy
+        let mat_1 = Matrix4x4 {
+            elements: [0, 9, -5, -5, -4, 7, -6, 4, -8, -5, -5, 9, -4, 6, -3, 2],
+        };
+        let mat_2 = Matrix4x4 {
+            elements: [-8, 9, -6, 3, 2, 2, -10, 6, -7, -10, -9, 6, 3, -9, -5, -2],
+        };
+        let mat_expected_1_2 = Matrix4x4 {
+            elements: [
+                38, 113, -20, 34, 100, 2, -12, -14, 116, -113, 98, -102, 71, -12, -19, 2,
+            ],
+        };
+        let mat_expected_2_1 = Matrix4x4 {
+            elements: [
+                0, 39, 7, 28, 48, 118, 10, -80, 88, -52, 122, -74, 84, -23, 70, -100,
+            ],
+        };
+        let mul_result_1_2 = mat_1.multiply_winograd(&mat_2);
+        let mul_result_2_1 = mat_2.multiply_winograd(&mat_1);
+        assert_eq!(mul_result_1_2, mat_expected_1_2);
+        assert_eq!(mul_result_2_1, mat_expected_2_1);
+    }
 }
