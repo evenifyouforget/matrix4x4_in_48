@@ -283,4 +283,15 @@ mod tests {
         assert_eq!(mul_result_1_2, mat_expected_1_2);
         assert_eq!(mul_result_2_1, mat_expected_2_1);
     }
+
+    #[test]
+    fn random_matrices_compare() {
+        for seed in 10..100 {
+            let mat_1 = make_random_matrix_seeded_i64(seed);
+            let mat_2 = make_random_matrix_seeded_i64(seed + 1000);
+            let mat_1_2_naive = mat_1.multiply_naive(&mat_2);
+            let mat_1_2_winograd = mat_1.multiply_winograd(&mat_2);
+            assert_eq!(mat_1_2_winograd, mat_1_2_naive);
+        }
+    }
 }
