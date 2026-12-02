@@ -31,15 +31,15 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
 
     pub fn multiply_winograd(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
         let mut result = Matrix4x4::<T>::default();
-        let mut A_aus = [T::zero(); 4];
-        let mut B_aus = [T::zero(); 4];
+        let mut a_aus = [T::zero(); 4];
+        let mut b_aus = [T::zero(); 4];
 
         for i in 0..4 {
-            A_aus[i] = *self.get(i, 0) * *self.get(i, 1) + *self.get(i, 2) * *self.get(i, 3);
+            a_aus[i] = *self.get(i, 0) * *self.get(i, 1) + *self.get(i, 2) * *self.get(i, 3);
         }
 
         for j in 0..4 {
-            B_aus[j] = *other.get(0, j) * *other.get(1, j) + *other.get(2, j) * *other.get(3, j);
+            b_aus[j] = *other.get(0, j) * *other.get(1, j) + *other.get(2, j) * *other.get(3, j);
         }
 
         for i in 0..4 {
@@ -47,8 +47,8 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
                 *result.get_mut(i, j) = (*self.get(i, 0) + *other.get(1, j))
                     * (*self.get(i, 1) + *other.get(0, j))
                     + (*self.get(i, 2) + *other.get(3, j)) * (*self.get(i, 3) + *other.get(2, j))
-                    - A_aus[i]
-                    - B_aus[j];
+                    - a_aus[i]
+                    - b_aus[j];
             }
         }
 
@@ -59,6 +59,7 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rand::{RngExt, SeedableRng, rngs::ChaCha8Rng};
 
     fn make_identity() -> Matrix4x4<i32> {
         let mut mat = Matrix4x4::<i32>::default();
@@ -88,6 +89,19 @@ mod tests {
             }
         }
         return mat;
+    }
+
+    fn make_random_matrix_seeded_i64(seed: u64) -> Matrix4x4<i64> {
+        let mut rng = ChaCha8Rng::seed_from_u64(seed);
+        let mut mat = Matrix4x4::<i64>::default();
+        for y in 0..4 {
+            for x in 0..4 {
+                // this should not overflow
+                let some_value = rng.random_range(-759250124..759250124);
+                *mat.get_mut(y, x) = some_value;
+            }
+        }
+        mat
     }
 
     #[test]

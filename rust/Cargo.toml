@@ -5,3 +5,9 @@ edition = "2024"
 
 [dependencies]
 num-traits = "0.2.19"
+
+[dev-dependencies]
+rand = {
+    version = "0.10.4",
+    features = ["chacha"]
+}
