@@ -28,6 +28,32 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
         }
         result
     }
+
+    pub fn multiply_winograd(&self, other: &Matrix4x4<T>) -> Matrix4x4<T> {
+        let mut result = Matrix4x4::<T>::default();
+        let mut A_aus = [T::zero(); 4];
+        let mut B_aus = [T::zero(); 4];
+
+        for i in 0..4 {
+            A_aus[i] = self.get(i, 0) * self.get(i, 1) + self.get(i, 2) * self.get(i, 3);
+        }
+
+        for j in 0..4 {
+            B_aus[j] = other.get(0, j) * other.get(1, j) + other.get(2, j) * other.get(3, j);
+        }
+
+        for i in 0..4 {
+            for j in 0..4 {
+                result.get_mut(i, j) = (self.get(i, 0) + other.get(1, j))
+                    * (self.get(i, 1) + other.get(0, j))
+                    + (self.get(i, 2) + other.get(3, j)) * (self.get(i, 3) + other.get(2, j))
+                    - A_aus[i]
+                    - B_aus[j];
+            }
+        }
+
+        result
+    }
 }
 
 #[cfg(test)]
