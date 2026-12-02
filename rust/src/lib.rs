@@ -34,12 +34,12 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
         let mut a_aus = [T::zero(); 4];
         let mut b_aus = [T::zero(); 4];
 
-        for i in 0..4 {
-            a_aus[i] = *self.get(i, 0) * *self.get(i, 1) + *self.get(i, 2) * *self.get(i, 3);
+        for (i, element) in a_aus.iter_mut().enumerate() {
+            *element = *self.get(i, 0) * *self.get(i, 1) + *self.get(i, 2) * *self.get(i, 3);
         }
 
-        for j in 0..4 {
-            b_aus[j] = *other.get(0, j) * *other.get(1, j) + *other.get(2, j) * *other.get(3, j);
+        for (j, element) in b_aus.iter_mut().enumerate() {
+            *element = *other.get(0, j) * *other.get(1, j) + *other.get(2, j) * *other.get(3, j);
         }
 
         for i in 0..4 {
