@@ -3,10 +3,13 @@
 version = 4
 
 [[package]]
-name = "assert_approx_eq"
-version = "1.1.0"
+name = "approx"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c07dab4369547dbe5114677b33fbbf724971019f3818172d59a97a61c774ffd"
+checksum = "b26ef1abb587d09002f7f3167b3fffc877cbcbb4639fb6c1a701579b4510757a"
+dependencies = [
+ "paste",
+]
 
 [[package]]
 name = "autocfg"
@@ -62,7 +65,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 name = "matrix4x4_in_48"
 version = "0.1.0"
 dependencies = [
- "assert_approx_eq",
+ "approx",
  "num-traits",
  "rand",
 ]
@@ -75,6 +78,12 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
 ]
+
+[[package]]
+name = "paste"
+version = "1.0.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
 name = "r-efi"

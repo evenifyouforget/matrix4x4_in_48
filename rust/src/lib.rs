@@ -59,6 +59,7 @@ impl<T: Num + Default + Copy> Matrix4x4<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use approx::assert_relative_eq;
     use rand::{RngExt, SeedableRng, rngs::ChaCha8Rng};
 
     fn make_identity() -> Matrix4x4<i32> {
@@ -315,7 +316,15 @@ mod tests {
             let mat_2 = make_random_matrix_seeded_f64(seed + 1000);
             let mat_1_2_naive = mat_1.multiply_naive(&mat_2);
             let mat_1_2_winograd = mat_1.multiply_winograd(&mat_2);
-            assert_approx_eq!(mat_1_2_winograd, mat_1_2_naive);
+            for i in 0..4 {
+                for j in 0..4 {
+                    assert_relative_eq!(
+                        *mat_1_2_winograd.get(i, j),
+                        *mat_1_2_naive.get(i, j),
+                        max_relative = 1e-13
+                    );
+                }
+            }
         }
     }
 }
