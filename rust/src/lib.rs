@@ -153,6 +153,7 @@ mod tests {
         assert_ne!(mul_result_1, mul_result_2);
     }
 
+    #[test]
     fn specific_matrices() {
         // Input matrices were randomly generated with numpy.random and multiplied with numpy
         let mat_1 = Matrix4x4 {
